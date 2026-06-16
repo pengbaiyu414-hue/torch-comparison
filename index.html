@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奥运火炬对比 · 2008 北京「祥云」vs 2022 北京「飞扬」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a12;--surface:#12121e;--surface2:#1a1a2e;--text:#e8e8f0;--text-dim:#8888a0;--gold:#d4a547;--red:#c41e3a;--red-light:#e63946;--silver:#c0c0c8;--x-red:#c41e3a;--f-red:#e63946;--f-silver:#d4d4dc;--green:#2ecc71}
+html{scroll-behavior:smooth}body{font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
+#stars-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.3}
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px 60px;text-align:center;background:linear-gradient(180deg,var(--bg) 0%,var(--surface) 50%,var(--bg) 100%)}
+.hero-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:8px 20px;border-radius:100px;font-size:13px;letter-spacing:3px;color:var(--text-dim);margin-bottom:32px}.hero-badge svg{width:14px;height:14px;fill:var(--gold)}
+.hero h1{font-size:clamp(36px,7vw,80px);font-weight:900;background:linear-gradient(135deg,#fff 30%,var(--gold) 60%,var(--red-light) 90%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.15;margin-bottom:16px}
+.hero h1 span{display:block;font-size:clamp(18px,3vw,36px);font-weight:500;margin-top:8px;background:linear-gradient(135deg,var(--gold),#fff 50%,var(--gold) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(14px,2vw,18px);color:var(--text-dim);max-width:640px;line-height:1.7;margin-bottom:48px}.hero-sub em{color:var(--gold);font-style:normal}.hero-sub .x-red{color:var(--x-red)}.hero-sub .f-silver{color:var(--silver)}
+.scroll-indicator{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-dim);font-size:12px;letter-spacing:2px;animation:bounce 2s infinite}.scroll-indicator .arrow{width:20px;height:20px;border-right:2px solid var(--text-dim);border-bottom:2px solid var(--text-dim);transform:rotate(45deg)}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+.torch-showcase{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;gap:32px;align-items:center;max-width:1100px;margin:0 auto 80px;padding:40px 24px}
+.torch-card{background:var(--surface);border-radius:20px;padding:40px 32px;border:1px solid rgba(255,255,255,.06);transition:transform .4s ease,border-color .4s ease,box-shadow .4s ease;position:relative;overflow:hidden}.torch-card::before{content:'';position:absolute;inset:0;background:radial-gradient(600px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(255,255,255,.04),transparent 60%);pointer-events:none}
+.torch-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.15)}.torch-card.xiangyun:hover{box-shadow:0 20px 60px -20px rgba(196,30,58,.3)}.torch-card.flying:hover{box-shadow:0 20px 60px -20px rgba(230,57,70,.3)}
+.torch-card .label{font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-bottom:4px}.torch-card .year{font-size:clamp(28px,4vw,42px);font-weight:900;margin-bottom:4px}.torch-card.xiangyun .year{color:var(--x-red)}.torch-card.flying .year{color:var(--f-red)}.torch-card .name-cn{font-size:clamp(18px,2.5vw,28px);font-weight:700;color:var(--text);margin-bottom:4px}.torch-card .name-en{font-size:12px;color:var(--text-dim);letter-spacing:1px;margin-bottom:8px}
+.torch-card .city{font-size:14px;color:var(--text-dim);margin-bottom:24px;line-height:1.6}.torch-card .city strong{color:var(--text);font-weight:500}.torch-card .season-tag{display:inline-block;padding:3px 12px;border-radius:100px;font-size:11px;letter-spacing:1px;background:rgba(255,255,255,.06);color:var(--text-dim);margin-bottom:16px}
+.torch-svg-wrap{display:flex;justify-content:center;align-items:flex-end;min-height:380px;padding:16px 0}.torch-svg-wrap svg{height:360px;width:auto;filter:drop-shadow(0 8px 32px rgba(0,0,0,.4))}
+.vs-divider{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:24px;font-weight:900;color:var(--gold);background:var(--surface);border-radius:50%;width:64px;height:64px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1);font-family:'Playfair Display',serif;font-style:italic}
+.stats-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1100px;margin:0 auto 80px;padding:0 24px}
+.stat-card{background:var(--surface);border-radius:14px;padding:24px;border:1px solid rgba(255,255,255,.06);text-align:center;transition:transform .3s ease}.stat-card:hover{transform:translateY(-2px)}.stat-card .stat-icon{margin-bottom:12px}.stat-card .stat-icon svg{width:28px;height:28px}.stat-card .stat-value{font-size:28px;font-weight:700;margin-bottom:4px;letter-spacing:-.5px}.stat-card.xiangyun .stat-value{color:var(--x-red)}.stat-card.flying .stat-value{color:var(--f-red)}.stat-card .stat-label{font-size:12px;color:var(--text-dim);letter-spacing:1px}.stat-card .stat-sub{font-size:11px;color:var(--text-dim);opacity:.6;margin-top:4px}
+.section-heading{position:relative;z-index:1;text-align:center;max-width:1100px;margin:0 auto 48px;padding:0 24px}.section-heading h2{font-size:clamp(24px,4vw,40px);font-weight:700;margin-bottom:12px}.section-heading p{color:var(--text-dim);font-size:15px;line-height:1.7;max-width:600px;margin:0 auto}.section-heading .accent-line{width:60px;height:3px;border-radius:2px;margin:20px auto 0;background:linear-gradient(90deg,var(--x-red),var(--gold),var(--f-red))}
+.compare-section{position:relative;z-index:1;max-width:1100px;margin:0 auto 100px;padding:0 24px}.compare-table{width:100%;border-collapse:separate;border-spacing:0 6px}.compare-table th,.compare-table td{padding:16px 20px;text-align:left;font-size:14px}.compare-table thead th{font-size:11px;letter-spacing:2px;color:var(--text-dim);padding-bottom:12px;font-weight:500}.compare-table thead th:first-child{width:22%}.compare-table thead th:nth-child(2){width:35%}.compare-table thead th:nth-child(3){width:6%}.compare-table thead th:nth-child(4){width:35%}.compare-table thead th:last-child{text-align:right}.compare-table tbody tr{background:var(--surface);border-radius:12px;transition:transform .25s ease,background .25s ease;cursor:default}.compare-table tbody tr:hover{background:var(--surface2);transform:scale(1.005)}.compare-table tbody td:first-child{border-radius:12px 0 0 12px;font-weight:500;color:var(--text-dim);font-size:13px}.compare-table tbody td:last-child{border-radius:0 12px 12px 0;text-align:right}.compare-table tbody td:nth-child(3){text-align:center;font-size:13px;color:var(--gold);font-weight:700;padding:8px 4px}.td-xy{color:var(--text);font-weight:400}.td-fy{color:var(--text);font-weight:400}.td-xy .highlight{color:var(--x-red);font-weight:500}.td-fy .highlight{color:var(--f-red);font-weight:500}
+.chart-section{position:relative;z-index:1;max-width:1100px;margin:0 auto 100px;padding:0 24px}.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.chart-group{background:var(--surface);border-radius:16px;padding:28px;border:1px solid rgba(255,255,255,.06)}.chart-group h3{font-size:15px;font-weight:500;margin-bottom:20px;color:var(--text-dim)}.chart-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}.chart-bar-row:last-child{margin-bottom:0}.chart-bar-label{font-size:12px;color:var(--text-dim);min-width:80px;text-align:right}.chart-bar-track{flex:1;height:24px;background:rgba(255,255,255,.05);border-radius:12px;overflow:hidden;position:relative}.chart-bar-fill{height:100%;border-radius:12px;transition:width 1.2s cubic-bezier(.22,1,.36,1);width:0;position:relative}.chart-bar-fill.xiangyun{background:linear-gradient(90deg,var(--x-red),var(--red-light))}.chart-bar-fill.flying{background:linear-gradient(90deg,var(--f-red),#ff6b6b)}.chart-bar-fill .bar-value{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;color:#fff;opacity:0;transition:opacity .6s ease .8s}.chart-bar-fill.animated .bar-value{opacity:1}
+.design-section{position:relative;z-index:1;max-width:1100px;margin:0 auto 100px;padding:0 24px}.design-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}.design-card{background:var(--surface);border-radius:16px;padding:32px;border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}.design-card .icon-wrap{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}.design-card .icon-wrap svg{width:24px;height:24px}.design-card h4{font-size:16px;font-weight:600;margin-bottom:8px}.design-card p{font-size:13px;color:var(--text-dim);line-height:1.7}.design-card .tag{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;margin-top:12px;letter-spacing:1px}.design-card.xiangyun .icon-wrap{background:rgba(196,30,58,.15)}.design-card.xiangyun .icon-wrap svg{fill:var(--x-red)}.design-card.xiangyun .tag{background:rgba(196,30,58,.15);color:var(--red-light)}.design-card.flying .icon-wrap{background:rgba(230,57,70,.15)}.design-card.flying .icon-wrap svg{fill:var(--f-red)}.design-card.flying .tag{background:rgba(230,57,70,.15);color:var(--f-red)}
+.gallery-section{position:relative;z-index:1;max-width:1100px;margin:0 auto 100px;padding:0 24px}.gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.gallery-card{border-radius:16px;overflow:hidden;position:relative;background:var(--surface);border:1px solid rgba(255,255,255,.06)}.gallery-card .gallery-img{width:100%;height:320px;object-fit:cover;display:block;transition:transform .5s ease}.gallery-card:hover .gallery-img{transform:scale(1.03)}.gallery-card .gallery-overlay{position:absolute;bottom:0;left:0;right:0;padding:20px 24px;background:linear-gradient(transparent,rgba(0,0,0,.8))}.gallery-card .gallery-overlay h4{font-size:16px;font-weight:600;margin-bottom:4px}.gallery-card .gallery-overlay p{font-size:12px;color:var(--text-dim);line-height:1.5}.gallery-card.xiangyun .gallery-overlay h4{color:var(--x-red)}.gallery-card.flying .gallery-overlay h4{color:var(--f-red)}
+.timeline-section{position:relative;z-index:1;max-width:1100px;margin:0 auto 100px;padding:0 24px}.timeline{position:relative;padding-left:40px}.timeline::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--x-red),var(--gold),var(--f-red))}.timeline-item{position:relative;padding:24px 0;padding-left:24px;opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}.timeline-item.visible{opacity:1;transform:translateY(0)}.timeline-item::before{content:'';position:absolute;left:-29px;top:30px;width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:var(--bg)}.timeline-item:nth-child(1)::before{border-color:var(--x-red)}.timeline-item:nth-child(4)::before{border-color:var(--f-red)}.timeline-item .tl-year{font-size:13px;font-weight:700;margin-bottom:4px}.timeline-item:nth-child(1) .tl-year{color:var(--x-red)}.timeline-item:nth-child(2) .tl-year{color:var(--gold)}.timeline-item:nth-child(3) .tl-year{color:var(--gold)}.timeline-item:nth-child(4) .tl-year{color:var(--f-red)}.timeline-item .tl-title{font-size:18px;font-weight:600;margin-bottom:6px}.timeline-item .tl-desc{font-size:13px;color:var(--text-dim);line-height:1.6;max-width:600px}
+.conclusion-section{position:relative;z-index:1;max-width:900px;margin:0 auto 100px;padding:0 24px}.conclusion-box{background:var(--surface);border-radius:20px;padding:48px;border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}.conclusion-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--x-red),var(--gold),var(--f-red),var(--green))}.conclusion-box .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:100px;font-size:12px;letter-spacing:1px;background:rgba(46,204,113,.12);color:var(--green);margin-bottom:20px;border:1px solid rgba(46,204,113,.2)}.conclusion-box .badge svg{width:16px;height:16px;fill:var(--green)}.conclusion-box h3{font-size:clamp(22px,3vw,34px);font-weight:700;margin-bottom:24px;background:linear-gradient(135deg,var(--f-red),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.conclusion-box p{font-size:15px;color:var(--text-dim);line-height:1.9;margin-bottom:16px}.conclusion-box p strong{color:var(--text)}.conclusion-box .highlight-row{display:flex;align-items:center;gap:12px;padding:16px 20px;background:rgba(230,57,70,.06);border-radius:12px;margin-bottom:12px;border-left:3px solid var(--f-red)}.conclusion-box .highlight-row .icon{flex-shrink:0;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(230,57,70,.15)}.conclusion-box .highlight-row .icon svg{width:18px;height:18px;fill:var(--f-red)}.conclusion-box .highlight-row .text{font-size:14px;color:var(--text);line-height:1.5}.conclusion-box .highlight-row .text span{color:var(--text-dim);font-size:13px}.conclusion-box .score-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.score-card{padding:20px 24px;border-radius:14px;border:1px solid rgba(255,255,255,.06);text-align:center}.score-card .score-label{font-size:12px;color:var(--text-dim);margin-bottom:8px;letter-spacing:1px}.score-card .score-value{font-size:36px;font-weight:900;margin-bottom:4px}.score-card .score-sub{font-size:11px;color:var(--text-dim);opacity:.6}.score-card.xy-score .score-value{color:var(--x-red)}.score-card.fy-score .score-value{color:var(--f-red);font-size:44px}.score-bar-wrap{height:6px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;margin-top:10px}.score-bar-fill{height:100%;border-radius:3px;transition:width 1.5s cubic-bezier(.22,1,.36,1);width:0}.score-card.xy-score .score-bar-fill{background:linear-gradient(90deg,var(--x-red),var(--red-light))}.score-card.fy-score .score-bar-fill{background:linear-gradient(90deg,var(--f-red),var(--green))}
+.flame-group{animation:flicker 1.5s ease-in-out infinite alternate}@keyframes flicker{0%,100%{opacity:.85;transform:translateY(0)}33%{opacity:1;transform:translateY(-2px)}66%{opacity:.9;transform:translateY(1px)}}.flame-inner{animation:flicker-inner 2s ease-in-out infinite}@keyframes flicker-inner{0%,100%{opacity:.7;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.08)}}
+.footer{position:relative;z-index:1;text-align:center;padding:48px 24px 32px;border-top:1px solid rgba(255,255,255,.05);color:var(--text-dim);font-size:12px;letter-spacing:1px}.footer a{color:var(--gold);text-decoration:none}.footer a:hover{text-decoration:underline}.footer-links{display:flex;justify-content:center;gap:24px;margin-bottom:16px;flex-wrap:wrap}.footer-links a{color:var(--text-dim);font-size:13px;text-decoration:none}.footer-links a:hover{color:var(--text)}
+@media(max-width:768px){.torch-showcase{grid-template-columns:1fr;gap:20px;padding:20px 16px}.vs-divider{width:48px;height:48px;font-size:18px;margin:0 auto}.torch-svg-wrap{min-height:260px}.torch-svg-wrap svg{height:240px}.compare-table thead th:first-child{width:30%}.compare-table thead th:nth-child(2),.compare-table thead th:nth-child(4){width:33%}.compare-table thead th:nth-child(3){width:4%}.compare-table th,.compare-table td{padding:12px 14px;font-size:13px}.chart-grid{grid-template-columns:1fr}.design-grid{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr}.conclusion-box{padding:32px 24px}.conclusion-box .score-grid{grid-template-columns:1fr}.conclusion-box .highlight-row{padding:14px 16px}}
+.fade-in-up{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}.fade-in-up.visible{opacity:1;transform:translateY(0)}.delay-1{transition-delay:.1s}.delay-2{transition-delay:.2s}.delay-3{transition-delay:.3s}.delay-4{transition-delay:.4s}.delay-5{transition-delay:.5s}
+.vs-pulse{animation:vsPulse 2s ease-in-out infinite}@keyframes vsPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.8}}
+.torch-card.xiangyun .torch-glow{position:absolute;top:-40%;left:-30%;width:160%;height:160%;background:radial-gradient(circle,rgba(196,30,58,.06),transparent 60%);pointer-events:none}.torch-card.flying .torch-glow{position:absolute;top:-40%;left:-30%;width:160%;height:160%;background:radial-gradient(circle,rgba(230,57,70,.06),transparent 60%);pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<section class="hero">
+  <div class="hero-badge fade-in-up">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2" stroke="#fff" stroke-width="1.5" fill="none"/></svg>奥运火炬对比 · 北京双奥
+  </div>
+  <h1 class="fade-in-up delay-1">同一座城市<span>跨越十四年的火炬设计演进</span></h1>
+  <p class="hero-sub fade-in-up delay-2">从2008年北京夏奥的<span class="x-red">「祥云」</span>到2022年北京冬奥的<span class="f-silver">「飞扬」</span><br>北京，这座世界上唯一举办过夏奥和冬奥的"双奥之城"，其火炬设计见证了十四年间中国设计理念与科技实力的飞跃</p>
+  <div class="torch-showcase">
+    <div class="torch-card xiangyun fade-in-up delay-3">
+      <div class="torch-glow"></div>
+      <div class="label">Summer Olympics · 第29届</div>
+      <div class="year">2008</div>
+      <div class="name-cn">祥云</div>
+      <div class="name-en">Auspicious Cloud</div>
+      <div class="season-tag">&#9650; 夏季奥运会</div>
+      <div class="city"><strong>北京</strong> · 中国</div>
+      <div class="torch-svg-wrap"><svg viewBox="0 0 120 340" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="xyBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c41e3a"/><stop offset="15%" stop-color="#c41e3a"/><stop offset="50%" stop-color="#a01830"/><stop offset="85%" stop-color="#8a1428"/><stop offset="100%" stop-color="#6e0e1e"/></linearGradient>
+<linearGradient id="xySilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d4d4dc"/><stop offset="50%" stop-color="#b8b8c0"/><stop offset="100%" stop-color="#a0a0a8"/></linearGradient>
+<linearGradient id="xyFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff4500"/><stop offset="35%" stop-color="#ff8c00"/><stop offset="65%" stop-color="#ffd700"/><stop offset="100%" stop-color="#fff8dc"/></linearGradient>
+<filter id="xyGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g class="flame-group" filter="url(#xyGlow)"><ellipse cx="60" cy="48" rx="14" ry="28" fill="url(#xyFlame)" class="flame-inner"/><ellipse cx="60" cy="38" rx="9" ry="18" fill="#ffd700" opacity=".6" class="flame-inner"/><ellipse cx="60" cy="30" rx="5" ry="12" fill="#fff8dc" opacity=".5"/></g>
+<rect x="53" y="72" width="14" height="10" rx="3" fill="#555"/><rect x="55" y="72" width="10" height="10" rx="2" fill="#777"/><path d="M42 82 L78 82 L76 96 Q76 100 70 102 L50 102 Q44 100 44 96 Z" fill="url(#xySilver)"/>
+<line x1="48" y1="84" x2="72" y2="84" stroke="#999" stroke-width=".4" opacity=".5"/><line x1="48" y1="87" x2="72" y2="87" stroke="#999" stroke-width=".4" opacity=".5"/><line x1="48" y1="90" x2="72" y2="90" stroke="#999" stroke-width=".4" opacity=".5"/><line x1="49" y1="93" x2="71" y2="93" stroke="#999" stroke-width=".4" opacity=".5"/>
+<path d="M44 98 L76 98 L78 102 Q80 112 78 124 L76 136 Q74 148 72 158 L70 168 Q68 178 66 188 L64 196 Q62 202 60 204 Q58 202 56 196 L54 188 Q52 178 50 168 L48 158 Q46 148 44 136 L42 124 Q40 112 42 102 Z" fill="url(#xyBody)"/>
+<g fill="none" stroke="rgba(255,215,0,.25)" stroke-width="1.2" opacity=".6"><path d="M52 106 Q56 102 60 106 Q64 102 68 106"/><path d="M52 118 Q56 114 60 118 Q64 114 68 118"/><path d="M52 130 Q56 126 60 130 Q64 126 68 130"/><path d="M50 142 Q54 138 58 142 Q62 138 70 142"/><path d="M52 154 Q56 150 60 154 Q64 150 68 154"/><path d="M54 166 Q58 162 62 166 Q66 162 66 166"/><path d="M56 178 Q60 174 64 178"/></g>
+<g fill="none" stroke="rgba(255,215,0,.12)" stroke-width=".8" opacity=".5"><path d="M56 110 Q60 107 64 110"/><path d="M56 122 Q60 119 64 122"/><path d="M56 134 Q60 131 64 134"/><path d="M54 146 Q58 143 62 146 Q66 143 68 146"/><path d="M56 158 Q60 155 64 158"/><path d="M56 170 Q60 167 64 170"/></g>
+<rect x="44" y="196" width="32" height="6" rx="3" fill="url(#xySilver)"/><rect x="44" y="202" width="32" height="4" rx="2" fill="#8a1428"/>
+<g stroke="rgba(0,0,0,.15)" stroke-width=".5"><line x1="46" y1="120" x2="74" y2="120"/><line x1="46" y1="140" x2="74" y2="140"/><line x1="46" y1="160" x2="74" y2="160"/><line x1="46" y1="180" x2="74" y2="180"/></g>
+<rect x="48" y="206" width="24" height="5" rx="2" fill="#555"/><text x="60" y="188" text-anchor="middle" font-size="4" fill="rgba(255,255,255,.15)" font-family="serif">Beijing 2008</text></svg></div></div>
+    <div class="vs-divider fade-in-up delay-3"><span class="vs-pulse">VS</span></div>
+    <div class="torch-card flying fade-in-up delay-3">
+      <div class="torch-glow"></div>
+      <div class="label">Winter Olympics · 第24届</div>
+      <div class="year">2022</div>
+      <div class="name-cn">飞扬</div>
+      <div class="name-en">Flying</div>
+      <div class="season-tag">&#9660; 冬季奥运会</div>
+      <div class="city"><strong>北京</strong> · 中国</div>
+      <div class="torch-svg-wrap"><svg viewBox="0 0 120 340" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="fyBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8e8f0"/><stop offset="20%" stop-color="#d0d0da"/><stop offset="50%" stop-color="#b8b8c4"/><stop offset="80%" stop-color="#a0a0ae"/><stop offset="100%" stop-color="#888898"/></linearGradient>
+<linearGradient id="fyRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e63946"/><stop offset="50%" stop-color="#c41e3a"/><stop offset="100%" stop-color="#a01830"/></linearGradient>
+<linearGradient id="fyFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff6347"/><stop offset="30%" stop-color="#ffa500"/><stop offset="60%" stop-color="#ffff00"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+<filter id="fyGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g class="flame-group" filter="url(#fyGlow)"><ellipse cx="60" cy="42" rx="16" ry="32" fill="url(#fyFlame)" class="flame-inner"/><ellipse cx="60" cy="32" rx="10" ry="20" fill="#ffd700" opacity=".7" class="flame-inner"/><ellipse cx="60" cy="24" rx="6" ry="14" fill="#fff8dc" opacity=".6"/><ellipse cx="60" cy="18" rx="3" ry="8" fill="#ffffff" opacity=".4"/></g>
+<rect x="52" y="72" width="16" height="8" rx="3" fill="#666"/><rect x="54" y="72" width="12" height="8" rx="2" fill="#888"/>
+<path d="M42 80 L78 80 L76 90 Q74 96 70 100 Q64 106 60 108 Q56 110 62 116 Q68 122 72 128 Q76 134 74 142 Q72 150 68 156 Q64 162 60 166 Q56 170 52 176 Q48 182 46 190 Q44 198 46 206 Q48 214 54 218 Q60 222 66 220 Q72 218 76 212 L74 206 Q70 210 66 212 Q60 214 56 210 Q52 206 52 198 Q52 190 56 184 Q60 178 64 174 Q68 170 72 164 Q76 158 78 150 Q80 142 78 134 Q76 126 72 120 Q68 114 62 110 Q56 106 52 100 Q48 94 46 88 Q44 84 42 80 Z" fill="url(#fyBody)" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+<path d="M54 84 L66 84 L68 90 Q68 94 64 98 Q60 102 56 106 Q52 108 58 114 Q64 120 68 126 Q70 130 68 136 Q66 142 62 146 Q58 150 54 154 Q50 158 48 164 Q46 170 48 176 Q50 182 56 186 Q62 190 68 188 Q72 186 74 182" fill="none" stroke="url(#fyRed)" stroke-width="3" opacity=".35"/>
+<g stroke="rgba(255,255,255,.04)" stroke-width=".3"><path d="M44 86 Q48 90 50 96 Q52 102 56 106" fill="none"/><path d="M48 94 Q52 98 54 104 Q56 110 60 114" fill="none"/><path d="M46 106 Q50 112 54 118 Q58 124 60 130" fill="none"/><path d="M50 120 Q54 126 56 132 Q58 138 60 144" fill="none"/><path d="M48 138 Q52 144 54 150 Q56 156 58 162" fill="none"/><path d="M46 156 Q50 162 52 168 Q54 174 56 180" fill="none"/></g>
+<path d="M52 84 L58 84 Q56 90 54 96 Q52 102 50 108 Q48 114 46 120 Q44 128 44 136 Q44 144 46 152 Q48 158 50 164 Q52 170 54 176 Q52 180 50 186 Q48 192 48 200 Q48 206 50 210" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+<text x="60" y="192" text-anchor="middle" font-size="3.5" fill="rgba(0,0,0,.12)" font-family="sans-serif" transform="rotate(-90,60,190)">Beijing 2022</text>
+<rect x="50" y="218" width="20" height="6" rx="3" fill="#666"/><rect x="52" y="224" width="16" height="4" rx="2" fill="#555"/><rect x="54" y="228" width="12" height="3" rx="1.5" fill="#444"/></svg></div></div>
+  </div>
+  <div class="scroll-indicator"><span>向下滚动</span><div class="arrow"></div></div>
+</section>
+<section class="stats-grid" id="stats">
+  <div class="stat-card xiangyun fade-in-up"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--x-red)" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="stat-value">72 cm</div><div class="stat-label">高度</div><div class="stat-sub">2008 祥云</div></div>
+  <div class="stat-card flying fade-in-up delay-1"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--f-red)" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="stat-value">73 cm</div><div class="stat-label">高度</div><div class="stat-sub">2022 飞扬</div></div>
+  <div class="stat-card xiangyun fade-in-up delay-2"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--x-red)" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4"/><path d="M12 19v4"/><path d="M4.22 4.22l2.83 2.83"/><path d="M16.95 16.95l2.83 2.83"/><path d="M1 12h4"/><path d="M19 12h4"/><path d="M4.22 19.78l2.83-2.83"/><path d="M16.95 7.05l2.83-2.83"/></svg></div><div class="stat-value">985 g</div><div class="stat-label">重量</div><div class="stat-sub">2008 祥云</div></div>
+  <div class="stat-card flying fade-in-up delay-3"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--f-red)" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4"/><path d="M12 19v4"/><path d="M4.22 4.22l2.83 2.83"/><path d="M16.95 16.95l2.83 2.83"/><path d="M1 12h4"/><path d="M19 12h4"/><path d="M4.22 19.78l2.83-2.83"/><path d="M16.95 7.05l2.83-2.83"/></svg></div><div class="stat-value">~1,200 g</div><div class="stat-label">重量</div><div class="stat-sub">2022 飞扬</div></div>
+  <div class="stat-card xiangyun fade-in-up delay-1"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--x-red)" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="stat-value">13.7万 km</div><div class="stat-label">传递距离</div><div class="stat-sub">2008</div></div>
+  <div class="stat-card flying fade-in-up delay-2"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--f-red)" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="stat-value">~3万 km</div><div class="stat-label">传递距离</div><div class="stat-sub">2022</div></div>
+  <div class="stat-card xiangyun fade-in-up delay-3"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--x-red)" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="stat-value">21,880 人</div><div class="stat-label">火炬手</div><div class="stat-sub">2008</div></div>
+  <div class="stat-card flying fade-in-up delay-4"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--f-red)" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="stat-value">~1,200 人</div><div class="stat-label">火炬手</div><div class="stat-sub">2022</div></div>
+  <div class="stat-card xiangyun fade-in-up delay-2"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--x-red)" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="stat-value">丙烷</div><div class="stat-label">燃料</div><div class="stat-sub">2008 祥云</div></div>
+  <div class="stat-card flying fade-in-up delay-3"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--f-red)" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="stat-value">氢气</div><div class="stat-label">燃料 · 零碳</div><div class="stat-sub">2022 飞扬</div></div>
+  <div class="stat-card xiangyun fade-in-up delay-3"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--x-red)" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="stat-value">铝合金</div><div class="stat-label">主体材质</div><div class="stat-sub">2008 祥云</div></div>
+  <div class="stat-card flying fade-in-up delay-4"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--f-red)" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="stat-value">碳纤维</div><div class="stat-label">主体材质</div><div class="stat-sub">2022 飞扬</div></div>
+</section>
+
+<section class="compare-section" id="details">
+  <div class="section-heading fade-in-up"><h2>详细参数对比</h2><p>从设计理念到技术规格，两届奥运火炬的全方位对比</p><div class="accent-line"></div></div>
+  <table class="compare-table fade-in-up delay-1">
+    <thead><tr><th>参数</th><th>2008 北京 · 祥云</th><th></th><th>2022 北京 · 飞扬</th></tr></thead>
+    <tbody>
+      <tr><td>中文名称</td><td class="td-xy"><span class="highlight">祥云</span> · 吉祥如意之云</td><td>→</td><td class="td-fy"><span class="highlight">飞扬</span> · 飞腾飘扬之姿</td></tr>
+      <tr><td>设计灵感</td><td class="td-xy">中国纸卷造型 · 传统祥云纹样</td><td>→</td><td class="td-fy"><span class="highlight">螺旋飘带</span> · 动态飞翔姿态</td></tr>
+      <tr><td>设计团队</td><td class="td-xy">联想创新设计中心 · 姚映佳团队</td><td>→</td><td class="td-fy"><span class="highlight">阿里巴巴设计</span> · 李剑叶团队</td></tr>
+      <tr><td>主体材质</td><td class="td-xy">铝合金 · 红色阳极氧化处理</td><td>→</td><td class="td-fy"><span class="highlight">碳纤维复合材料</span> + 铝合金内胆</td></tr>
+      <tr><td>燃料类型</td><td class="td-xy">丙烷（Propane）</td><td>→</td><td class="td-fy"><span class="highlight">氢气（Hydrogen）· 零碳排放</span></td></tr>
+      <tr><td>主色调</td><td class="td-xy"><span style="color:var(--x-red)">&#9679;</span> 中国红 + <span style="color:var(--silver)">&#9679;</span> 银色</td><td>→</td><td class="td-fy"><span style="color:var(--silver)">&#9679;</span> 主体银色 + <span style="color:var(--f-red)">&#9679;</span> 红色内壁</td></tr>
+      <tr><td>表面工艺</td><td class="td-xy">蚀刻祥云纹理 · 凹凸质感</td><td>→</td><td class="td-fy"><span class="highlight">碳纤维编织纹理</span> · 激光雕刻</td></tr>
+      <tr><td>创新设计</td><td class="td-xy">纸卷造型 · 文化符号突出</td><td>→</td><td class="td-fy"><span class="highlight">双火炬可拼接</span> · 夏奥冬奥交握</td></tr>
+      <tr><td>火焰特性</td><td class="td-xy">丙烷明火 · 橙色火焰</td><td>→</td><td class="td-fy"><span class="highlight">氢火焰不可见</span> · 特殊设计增亮</td></tr>
+      <tr><td>环境理念</td><td class="td-xy">传统工艺 · 文化传承</td><td>→</td><td class="td-fy"><span class="highlight">零碳 · 可持续 · 绿色奥运</span></td></tr>
+      <tr><td>火炬手数量</td><td class="td-xy">约 21,880 人</td><td>→</td><td class="td-fy">约 1,200 人（疫情影响精简）</td></tr>
+      <tr><td>传递范围</td><td class="td-xy">五大洲传递 · 登顶珠穆朗玛峰</td><td>→</td><td class="td-fy">北京及周边 · 三大赛区传递</td></tr>
+      <tr><td>点火仪式</td><td class="td-xy">李宁 · 空中奔跑点燃</td><td>→</td><td class="td-fy"><span class="highlight">雪花主火炬</span> · 微火创意</td></tr>
+      <tr><td>文化内涵</td><td class="td-xy">古典中国 · 五千年文明符号</td><td>→</td><td class="td-fy"><span class="highlight">现代中国</span> · 科技与环保引领</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="chart-section" id="charts">
+  <div class="section-heading fade-in-up"><h2>数据可视化</h2><p>关键指标的直观对比</p><div class="accent-line"></div></div>
+  <div class="chart-grid">
+    <div class="chart-group fade-in-up delay-1"><h3>高度 (cm)</h3>
+      <div class="chart-bar-row"><span class="chart-bar-label">2008</span><div class="chart-bar-track"><div class="chart-bar-fill xiangyun" data-width="99" data-value="72 cm"><span class="bar-value">72 cm</span></div></div></div>
+      <div class="chart-bar-row"><span class="chart-bar-label">2022</span><div class="chart-bar-track"><div class="chart-bar-fill flying" data-width="100" data-value="73 cm"><span class="bar-value">73 cm</span></div></div></div>
+    </div>
+    <div class="chart-group fade-in-up delay-2"><h3>重量 (g)</h3>
+      <div class="chart-bar-row"><span class="chart-bar-label">2008</span><div class="chart-bar-track"><div class="chart-bar-fill xiangyun" data-width="82" data-value="985 g"><span class="bar-value">985 g</span></div></div></div>
+      <div class="chart-bar-row"><span class="chart-bar-label">2022</span><div class="chart-bar-track"><div class="chart-bar-fill flying" data-width="100" data-value="~1,200 g"><span class="bar-value">~1,200 g</span></div></div></div>
+    </div>
+    <div class="chart-group fade-in-up delay-3"><h3>火炬手数量</h3>
+      <div class="chart-bar-row"><span class="chart-bar-label">2008</span><div class="chart-bar-track"><div class="chart-bar-fill xiangyun" data-width="100" data-value="21,880 人"><span class="bar-value">21,880 人</span></div></div></div>
+      <div class="chart-bar-row"><span class="chart-bar-label">2022</span><div class="chart-bar-track"><div class="chart-bar-fill flying" data-width="6" data-value="~1,200 人"><span class="bar-value">~1,200 人</span></div></div></div>
+    </div>
+    <div class="chart-group fade-in-up delay-4"><h3>传递距离 (km)</h3>
+      <div class="chart-bar-row"><span class="chart-bar-label">2008</span><div class="chart-bar-track"><div class="chart-bar-fill xiangyun" data-width="100" data-value="137,000"><span class="bar-value">137,000</span></div></div></div>
+      <div class="chart-bar-row"><span class="chart-bar-label">2022</span><div class="chart-bar-track"><div class="chart-bar-fill flying" data-width="22" data-value="~30,000"><span class="bar-value">~30,000</span></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="design-section" id="design">
+  <div class="section-heading fade-in-up"><h2>设计语言</h2><p>十四年间，两种美学，两代设计哲学</p><div class="accent-line"></div></div>
+  <div class="design-grid">
+    <div class="design-card xiangyun fade-in-up delay-1">
+      <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
+      <h4>祥云纹样</h4><p>中国传统祥云图案（如意云纹）作为核心装饰元素，寓意吉祥、和谐与好运。雕刻工艺使云纹在光线下产生丰富的明暗变化，每一处纹路都承载着五千年文明的深厚底蕴。</p><span class="tag">传统文化</span>
+    </div>
+    <div class="design-card flying fade-in-up delay-1">
+      <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <h4>动态飞扬</h4><p>螺旋飘带造型模拟火焰升腾的动感，以"飞扬"之名呼应滑雪赛道的飘逸线条。流畅的曲面打破传统火炬的对称造型，碳纤维的轻盈与韧性让这一复杂曲面成为可能。</p><span class="tag">现代设计</span>
+    </div>
+    <div class="design-card xiangyun fade-in-up delay-2">
+      <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <h4>纸卷造型</h4><p>火炬整体造型源自中国传统纸卷（卷轴），上半部银色部分象征纸的质感，红色主体代表印章的朱砂色，传统书卷文化与奥林匹克精神在祥云火炬上完美融合。</p><span class="tag">书卷文化</span>
+    </div>
+    <div class="design-card flying fade-in-up delay-2">
+      <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M4.93 4.93l14.14 14.14"/><path d="M4.93 19.07L19.07 4.93"/></svg></div>
+      <h4>零碳环保</h4><p>采用氢气作为燃料，燃烧产物仅为水，实现真正零碳排放。碳纤维外壳轻量化设计，彰显绿色办奥理念。2022年冬奥会成为史上首个实现"碳中和"的奥运赛事。</p><span class="tag">可持续发展</span>
+    </div>
+    <div class="design-card xiangyun fade-in-up delay-3">
+      <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+      <h4>登顶珠峰</h4><p>2008年火炬首次在珠穆朗玛峰顶端完成传递，特殊的燃烧系统确保了在海拔8844米、低温、缺氧、强风环境下的稳定燃烧，创造了奥运历史上火炬传递的传奇。</p><span class="tag">历史突破</span>
+    </div>
+    <div class="design-card flying fade-in-up delay-3">
+      <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+      <h4>双炬交握</h4><p>飞扬火炬的独特设计使两支火炬在传递中可以上下交错咬合，象征夏奥与冬奥的"交握"。这是奥运史上首次实现两支火炬拼接的设计创新，寓意"双奥之城"的传承与融合。</p><span class="tag">创新设计</span>
+    </div>
+  </div>
+</section>
+<section class="gallery-section" id="gallery">
+  <div class="section-heading fade-in-up"><h2>实景影像</h2><p>真实场景中的火炬风采</p><div class="accent-line"></div></div>
+  <div class="gallery-grid">
+    <div class="gallery-card xiangyun fade-in-up delay-1">
+      <div class="gallery-img" style="background:linear-gradient(135deg,#1a0a0e,#3a1018);height:320px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+        <div style="text-align:center;z-index:2;padding:20px;"><div style="font-size:72px;margin-bottom:12px;filter:drop-shadow(0 4px 20px rgba(196,30,58,.5));">&#128293;</div>
+          <div style="font-size:20px;font-weight:700;color:#c41e3a;letter-spacing:2px;">2008 祥云</div>
+          <div style="font-size:13px;color:#8888a0;margin-top:8px;line-height:1.6;">红色纸卷造型 · 祥云纹路 · 13.7万公里全球传递</div></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.8));"></div></div>
+      <div class="gallery-overlay"><h4>2008 祥云火炬</h4><p>红色纸卷造型，祥云纹路清晰可见 · 传递总距离 13.7 万公里</p></div></div>
+    <div class="gallery-card flying fade-in-up delay-2">
+      <div class="gallery-img" style="background:linear-gradient(135deg,#0a0a1e,#182838);height:320px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+        <div style="text-align:center;z-index:2;padding:20px;"><div style="font-size:72px;margin-bottom:12px;filter:drop-shadow(0 4px 20px rgba(230,57,70,.5));">&#10052;</div>
+          <div style="font-size:20px;font-weight:700;color:#e63946;letter-spacing:2px;">2022 飞扬</div>
+          <div style="font-size:13px;color:#8888a0;margin-top:8px;line-height:1.6;">螺旋飘带造型 · 碳纤维材质 · 氢燃料零碳排放</div></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.8));"></div></div>
+      <div class="gallery-overlay"><h4>2022 飞扬火炬</h4><p>动态螺旋造型，碳纤维材质在光线下呈现独特光泽 · 氢燃料零碳排放</p></div></div>
+    <div class="gallery-card xiangyun fade-in-up delay-3">
+      <div class="gallery-img" style="background:linear-gradient(135deg,#0e0a1a,#2a1020);height:320px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+        <div style="text-align:center;z-index:2;padding:20px;"><div style="font-size:64px;margin-bottom:12px;">&#127761;</div>
+          <div style="font-size:20px;font-weight:700;color:#c41e3a;letter-spacing:2px;">鸟巢 · 2008</div>
+          <div style="font-size:13px;color:#8888a0;margin-top:8px;line-height:1.6;">李宁空中奔跑点燃主火炬 · 奥运史上经典瞬间</div></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.8));"></div></div>
+      <div class="gallery-overlay"><h4>2008 · 鸟巢点燃瞬间</h4><p>李宁空中奔跑点燃主火炬 · 祥云火炬点亮世界目光</p></div></div>
+    <div class="gallery-card flying fade-in-up delay-4">
+      <div class="gallery-img" style="background:linear-gradient(135deg,#0a1420,#1a2840);height:320px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+        <div style="text-align:center;z-index:2;padding:20px;"><div style="font-size:64px;margin-bottom:12px;">&#10054;</div>
+          <div style="font-size:20px;font-weight:700;color:#e63946;letter-spacing:2px;">雪花 · 2022</div>
+          <div style="font-size:13px;color:#8888a0;margin-top:8px;line-height:1.6;">雪花主火炬以"微火"取代熊熊大火 · 低碳环保理念</div></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.8));"></div></div>
+      <div class="gallery-overlay"><h4>2022 · 雪花主火炬</h4><p>以"微火"取代熊熊大火 · 传递低碳环保理念 · 载入奥运史册</p></div></div>
+  </div>
+</section>
+
+<section class="timeline-section" id="timeline">
+  <div class="section-heading fade-in-up"><h2>火炬设计的演进</h2><p>从2008到2022，北京双奥火炬设计理念的蜕变</p><div class="accent-line"></div></div>
+  <div class="timeline">
+    <div class="timeline-item"><div class="tl-year">2005</div><div class="tl-title">祥云火炬设计诞生</div><div class="tl-desc">联想创新设计中心姚映佳带领团队，从上千件设计方案中胜出。以"祥云"为核心理念，融合中国纸卷造型与云纹图案，红色阳极氧化铝材质打造出奥运史上最具文化辨识度的火炬之一。历经两年严苛测试，包括登上珠穆朗玛峰的极端环境考验。</div></div>
+    <div class="timeline-item"><div class="tl-year">2008</div><div class="tl-title">2008 北京夏奥会 · 祥云火炬闪耀全球</div><div class="tl-desc">火炬传递横跨五大洲 137,000 公里，21,880 名火炬手参与。2008年8月8日，李宁在鸟巢上空奔跑点燃主火炬，成为奥运史上最经典的瞬间之一。祥云火炬代表着中国向世界展示五千年文明的文化自信。</div></div>
+    <div class="timeline-item"><div class="tl-year">2021</div><div class="tl-title">飞扬火炬设计发布</div><div class="tl-desc">阿里巴巴设计师李剑叶团队操刀，以"飞扬"为名，采用动态螺旋飘带造型。碳纤维复合材料实现轻盈与强韧的统一，氢气燃料实现零碳排放。两支火炬可上下交错拼接，象征夏奥与冬奥的传承与握手，是奥运史上首次实现火炬拼接设计的创新。</div></div>
+    <div class="timeline-item"><div class="tl-year">2022</div><div class="tl-title">2022 北京冬奥会 · 飞扬火炬点亮双奥之城</div><div class="tl-desc">由于疫情影响，火炬传递规模大幅精简，但创新不减。开幕式以"微火"取代传统大火炬，雪花造型的主火炬台成为奥运史上最具环保理念的点火设计。飞扬火炬代表着中国向世界展示科技强国与绿色发展的新时代自信。</div></div>
+  </div>
+</section>
+<section class="conclusion-section" id="conclusion">
+  <div class="section-heading fade-in-up"><h2>综合评价</h2><p>从祥云到飞扬 · 十四年的设计进化</p><div class="accent-line"></div></div>
+  <div class="conclusion-box fade-in-up">
+    <div class="badge"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>最终评价</div>
+    <h3>2022「飞扬」—— 更优秀的设计答卷</h3>
+    <p>2008 年的<strong>「祥云」</strong>火炬是中国第一次以奥运主火炬设计者的身份向世界展示文化自信。它以纸卷为型、祥云为纹，将五千年文明的符号浓缩在一支火炬上，在那个"让世界认识中国"的时代，它出色地完成了历史使命。</p>
+    <p>而 2022 年的<strong>「飞扬」</strong>火炬，则代表了一个完全不同的中国——从文化自信走向了科技自信与绿色担当。</p>
+    <div class="highlight-row"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></div><div class="text"><strong>碳纤维材料革命</strong><br><span>2022 火炬采用中国自主研制的碳纤维复合材料取代传统金属，强度更高、重量更轻、热传导更低。这一技术突破使"飞扬"的复杂曲面造型成为可能，也是中国新材料工业实力的集中体现。</span></div></div>
+    <div class="highlight-row"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="text"><strong>氢燃料零碳排放</strong><br><span>从丙烷到氢气，不仅仅是燃料的更换，更是一次理念的升级。氢燃料燃烧产物只有水，配合碳纤维材料的轻量化，"飞扬"实现了火炬全生命周期的低碳化。这是奥运史上第一次全部使用零碳燃料的火炬。</span></div></div>
+    <div class="highlight-row"><div class="icon"><svg viewBox="0 0 24 24"><path d="M6 18L18 6"/><path d="M8 6h10v10"/></svg></div><div class="text"><strong>双炬拼接的创新设计</strong><br><span>"飞扬"让两支火炬可以上下交错咬合，实现"双炬交握"。这一设计既是功能创新，也是符号创新——它宣告了北京作为唯一"双奥之城"的独特身份，象征着夏奥与冬奥的传承，是奥运史上从未有过的设计语言。</span></div></div>
+    <div class="highlight-row"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg></div><div class="text"><strong>从"文化展示"到"价值引领"</strong><br><span>祥云讲的是"我是谁"——向世界展示中国传统文化；飞扬讲的是"我要去哪里"——以科技和环保引领未来。"祥云"是过去的中国，"飞扬"是未来的中国。两者同在北京出现，恰恰展现了中国社会十四年来的巨大跃迁。</span></div></div>
+    <div class="score-grid">
+      <div class="score-card xy-score"><div class="score-label">2008 祥云 · 综合评分</div><div class="score-value" data-value="85">85</div><div class="score-sub">优秀的文化传承</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:85%"></div></div></div>
+      <div class="score-card fy-score"><div class="score-label">2022 飞扬 · 综合评分</div><div class="score-value" data-value="95">95</div><div class="score-sub">卓越的创新突破</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:95%"></div></div></div>
+    </div>
+    <p style="margin-top:24px;padding:20px;background:rgba(255,255,255,.03);border-radius:12px;border-left:3px solid var(--gold);font-size:14px;color:var(--text-dim);line-height:1.8;"><strong style="color:var(--gold);">结语：</strong>从 2008 到 2022，从<strong style="color:var(--x-red);">祥云</strong>到<strong style="color:var(--f-red);">飞扬</strong>，两把火炬在同一座城市跨越十四年的相遇，恰好勾勒出中国从"传统大国"走向"创新强国"的时代轨迹。<strong style="color:var(--f-red);">「飞扬」</strong>在材料科学、环保理念、设计创新三个维度上都实现了实质性超越，是北京"双奥之城"最好的答卷，也是中国设计从"诠释传统"走向"定义未来"的标志性作品。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-links"><span>2008 北京夏奥会 · 祥云</span><span>·</span><span>2022 北京冬奥会 · 飞扬</span><span>·</span><a href="https://olympics.com" target="_blank" rel="noopener">Olympics.com</a><span>·</span><span>北京 · 双奥之城</span></div>
+  <p>数据来源：国际奥委会官方资料 · 北京奥运组委会官方发布</p>
+</footer>
+
+<script>
+(function(){const c=document.getElementById('stars-canvas'),ctx=c.getContext('2d');let stars=[],W,H;function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}resize();window.addEventListener('resize',resize);for(let i=0;i<120;i++){stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.3,a:Math.random()*Math.PI*2,s:.002+Math.random()*.005})}function draw(){ctx.clearRect(0,0,W,H);for(const s of stars){s.a+=s.s;const o=.3+.5*(Math.sin(s.a)+1)/2;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle='rgba(200,200,230,'+o+')';ctx.fill()}requestAnimationFrame(draw)}draw();window.addEventListener('resize',()=>{resize();for(const s of stars){s.x=Math.random()*W;s.y=Math.random()*H}})})();
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}})},{threshold:.1});document.querySelectorAll('.fade-in-up,.timeline-item').forEach(el=>observer.observe(el));
+const chartObserver=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.chart-bar-fill').forEach(bar=>{const w=bar.getAttribute('data-width');bar.style.width=w+'%';bar.classList.add('animated')});chartObserver.unobserve(e.target)}})},{threshold:.2});document.querySelectorAll('.chart-group').forEach(el=>chartObserver.observe(el));
+document.querySelectorAll('.torch-card').forEach(card=>{card.addEventListener('mousemove',e=>{const rect=card.getBoundingClientRect();const x=((e.clientX-rect.left)/rect.width)*100;const y=((e.clientY-rect.top)/rect.height)*100;card.style.setProperty('--mouse-x',x+'%');card.style.setProperty('--mouse-y',y+'%')})});
+const scoreObserver=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.score-value').forEach(el=>{const target=parseInt(el.getAttribute('data-value'));if(!target)return;let current=0;const step=Math.ceil(target/30);const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer)}el.textContent=current},40)});scoreObserver.unobserve(e.target)}})},{threshold:.5});document.querySelectorAll('.score-grid').forEach(el=>scoreObserver.observe(el));
+document.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{document.querySelectorAll('.fade-in-up').forEach(el=>{if(el.getBoundingClientRect().top<window.innerHeight)el.classList.add('visible')})},200)});
+</script>
+</body>
+</html>
